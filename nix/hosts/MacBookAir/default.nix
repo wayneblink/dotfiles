@@ -61,6 +61,7 @@
     casks = with pkgs; [
       "helium-browser"
       "firefox"
+      "font-cascadia-mono"
       "ghostty"
       "kitty"
       "legcord"
