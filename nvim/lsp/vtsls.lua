@@ -65,26 +65,48 @@
 ---
 --- It is recommended to use the same version of TypeScript in all packages, and therefore have it available in your workspace root. The location of the TypeScript binary will be determined automatically, but only once.
 
+local root_markers = {
+  { "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock" },
+  ".git",
+}
+
+-- npm on Windows creates both an extensionless shell shim and a `.cmd` shim.
+-- Neovim's process spawner can only execute the latter.
+local function server_exe(name)
+  if vim.fn.has("win32") == 1 then
+    local cmd = vim.fn.exepath(name .. ".cmd")
+    if cmd ~= "" then
+      return cmd
+    end
+  end
+  return name
+end
+
 ---@type vim.lsp.Config
 return {
-  cmd = { "vtsls", "--stdio" },
+  cmd = { server_exe("vtsls"), "--stdio" },
   init_options = {
     hostInfo = "neovim",
   },
-  settings = {
-    vtsls = {
-      tsserver = {
-        globalPlugins = {
-          {
-            name = "@vue/typescript-plugin",
-            location = vim.fn.getcwd() .. "/node_modules/@vue/typescript-plugin",
-            languages = { "vue" },
-            configNamespace = "typescript",
+  -- Resolve the Vue plugin path from the workspace root (set in root_dir
+  -- below), so monorepos and projects opened from elsewhere work correctly.
+  before_init = function(_, config)
+    local root = config.root_dir or vim.fn.getcwd()
+    config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
+      vtsls = {
+        tsserver = {
+          globalPlugins = {
+            {
+              name = "@vue/typescript-plugin",
+              location = vim.fs.joinpath(root, "node_modules/@vue/typescript-plugin"),
+              languages = { "vue" },
+              configNamespace = "typescript",
+            },
           },
         },
       },
-    },
-  },
+    })
+  end,
   filetypes = {
     "javascript",
     "javascriptreact",
@@ -94,18 +116,9 @@ return {
     "typescript.tsx",
     "vue",
   },
+  root_markers = root_markers,
+  -- Fall back to the current working directory if no project root is found.
   root_dir = function(bufnr, on_dir)
-    -- The project root is where the LSP can be started from
-    -- As stated in the documentation above, this LSP supports monorepos and simple projects.
-    -- We select then from the project root, which is identified by the presence of a package
-    -- manager lock file.
-    local root_markers = { "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock" }
-    -- Give the root markers equal priority by wrapping them in a table
-    root_markers = vim.fn.has("nvim-0.11.3") == 1 and { root_markers, { ".git" } }
-      or vim.list_extend(root_markers, { ".git" })
-    -- We fallback to the current working directory if no project root is found
-    local project_root = vim.fs.root(bufnr, root_markers) or vim.fn.getcwd()
-
-    on_dir(project_root)
+    on_dir(vim.fs.root(bufnr, root_markers) or vim.fn.getcwd())
   end,
 }

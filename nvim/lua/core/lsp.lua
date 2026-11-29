@@ -17,8 +17,15 @@ vim.lsp.enable({
   "zls",
 })
 
-vim.cmd("set completeopt+=noselect")
+vim.opt.completeopt:append("noselect")
 
 vim.diagnostic.config({
   virtual_text = true,
+  jump = {
+    on_jump = function(diagnostic, bufnr)
+      if diagnostic then
+        vim.diagnostic.open_float({ bufnr = bufnr })
+      end
+    end,
+  },
 })

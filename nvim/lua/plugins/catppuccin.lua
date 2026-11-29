@@ -10,6 +10,11 @@ return {
     flavour = "auto", -- latte when 'background' is light, mocha when dark
   },
   config = function(_, opts)
+    local theme = vim.env.TERMINAL_THEME
+    if theme == "light" or theme == "dark" then
+      vim.o.background = theme
+    end
+
     require("catppuccin").setup(opts)
     vim.cmd.colorscheme("catppuccin")
 

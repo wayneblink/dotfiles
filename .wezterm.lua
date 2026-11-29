@@ -1,8 +1,11 @@
 local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 
-config.font = wezterm.font("JetBrains Mono")
+config.font = wezterm.font("Cascadia Mono")
 config.harfbuzz_features = { 'calt=0', 'clig=0', 'liga=0' }
+
+config.leader = { key = "a", mods = "CTRL", timeout_milliseconds = 1000 }
+
 local function scheme_for_appearance(appearance)
 	if appearance:find("Dark") then
 		return {
@@ -72,12 +75,35 @@ config.warn_about_missing_glyphs = false
 config.enable_scroll_bar = true
 config.window_decorations = "RESIZE"
 
+local act = wezterm.action
+
 config.keys = {
-	{ key = "Enter", mods = "ALT", action = wezterm.action.DisableDefaultAssignment },
+	{ key = "Enter", mods = "ALT", action = act.DisableDefaultAssignment },
 }
 
-if wezterm.target_triple:find('windows') then
-  config.default_domain = 'WSL:NixOS'
+if wezterm.target_triple:find("windows") then
+	local program_files = os.getenv("ProgramFiles") or "C:\\Program Files"
+	config.default_domain = "local"
+	config.default_prog = { program_files .. "\\Git\\bin\\bash.exe", "-l" }
+
+	local wsl_domains = wezterm.default_wsl_domains()
+	for _, domain in ipairs(wsl_domains) do
+		domain.default_prog = { "bash", "-l" }
+	end
+	config.wsl_domains = wsl_domains
+
+	table.insert(config.keys, {
+		key = "g",
+		mods = "LEADER",
+		action = act.SpawnTab("DefaultDomain"),
+	})
+	if #wsl_domains > 0 then
+		table.insert(config.keys, {
+			key = "w",
+			mods = "LEADER",
+			action = act.SpawnTab({ DomainName = wsl_domains[1].name }),
+		})
+	end
 end
 
 return config
