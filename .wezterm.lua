@@ -2,7 +2,11 @@ local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 
 config.font = wezterm.font("Cascadia Mono")
-config.font_size = 12
+if wezterm.target_triple:find("apple") then
+  config.font_size = 14
+else
+  config.font_size = 12
+end
 config.harfbuzz_features = { 'calt=0', 'clig=0', 'liga=0' }
 
 config.leader = { key = "a", mods = "CTRL", timeout_milliseconds = 1000 }
