@@ -1,10 +1,12 @@
 {
   hostname,
-  outputs,
+  inputs,
   userConfig,
   ...
 }:
 {
+  imports = [ inputs.nixos-wsl.nixosModules.wsl ];
+
   nixpkgs.hostPlatform = "x86_64-linux";
 
   wsl = {
@@ -21,10 +23,6 @@
   };
 
   nixpkgs = {
-    overlays = [
-      outputs.overlays.stable-packages
-    ];
-
     config = {
       allowUnfree = true;
     };

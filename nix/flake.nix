@@ -3,13 +3,12 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     darwin = {
-      url = "github:LnL7/nix-darwin";
+      url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
@@ -30,8 +29,6 @@
       ...
     }@inputs:
     let
-      inherit (self) outputs;
-
       users = {
         wayne = {
           name = "wayne";
@@ -46,32 +43,24 @@
       };
 
       mkNixosConfiguration =
-        hostname: username: isWSL:
+        hostname: username:
         nixpkgs.lib.nixosSystem {
           specialArgs = {
-            inherit
-              inputs
-              outputs
-              hostname
-              isWSL
-              ;
+            inherit inputs hostname;
             userConfig = users.${username};
             nixosModules = "${self}/modules/nixos";
           };
           modules = [
             ./hosts/${hostname}
-          ]
-          ++ nixpkgs.lib.optionals isWSL [
-            inputs.nixos-wsl.nixosModules.wsl
           ];
         };
 
       mkHomeConfiguration =
-        system: username: hostname: isWSL:
+        system: username: hostname:
         home-manager.lib.homeManagerConfiguration {
           pkgs = import nixpkgs { inherit system; };
           extraSpecialArgs = {
-            inherit inputs outputs isWSL;
+            inherit inputs hostname;
             userConfig = users.${username};
             nhModules = "${self}/modules/home-manager";
           };
@@ -82,8 +71,7 @@
         hostname: username:
         darwin.lib.darwinSystem {
           specialArgs = {
-            inherit inputs outputs hostname;
-            isWSL = false;
+            inherit inputs hostname;
             userConfig = users.${username};
           };
           modules = [
@@ -104,8 +92,8 @@
     in
     {
       nixosConfigurations = {
-        dev = mkNixosConfiguration "dev" "wayne" false;
-        wsl = mkNixosConfiguration "wsl" "dblink" true;
+        dev = mkNixosConfiguration "dev" "wayne";
+        wsl = mkNixosConfiguration "wsl" "dblink";
       };
 
       darwinConfigurations = {
@@ -113,11 +101,9 @@
       };
 
       homeConfigurations = {
-        "wayne@dev" = mkHomeConfiguration "x86_64-linux" "wayne" "dev" false;
-        "dblink@wsl" = mkHomeConfiguration "x86_64-linux" "dblink" "wsl" true;
-        "wayne@MacBookAir" = mkHomeConfiguration "aarch64-darwin" "wayne" "MacBookAir" false;
+        "wayne@dev" = mkHomeConfiguration "x86_64-linux" "wayne" "dev";
+        "dblink@wsl" = mkHomeConfiguration "x86_64-linux" "dblink" "wsl";
+        "wayne@MacBookAir" = mkHomeConfiguration "aarch64-darwin" "wayne" "MacBookAir";
       };
-
-      overlays = import ./overlays { inherit inputs; };
     };
 }

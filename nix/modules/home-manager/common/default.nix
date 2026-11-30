@@ -1,17 +1,12 @@
 {
   config,
-  outputs,
+  hostname,
   userConfig,
   pkgs,
-  isWSL,
   ...
 }:
 {
   nixpkgs = {
-    overlays = [
-      outputs.overlays.stable-packages
-    ];
-
     config = {
       allowUnfree = true;
     };
@@ -83,10 +78,10 @@
       vtsls
       vue-language-server
       zls
-      (if isWSL then pkgs.stable.opencode else pkgs.opencode)
+      opencode
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [ ]
-    ++ lib.optionals (!stdenv.hostPlatform.isDarwin && !isWSL) [
+    ++ lib.optionals (!stdenv.hostPlatform.isDarwin && hostname != "wsl") [
       # ((ffmpeg-full.override { withUnfree = true; withOpengl = true; }).overrideAttrs (_: { doCheck = false; }))
       firefox
       ghostty

@@ -14,13 +14,22 @@ home-manager:
 ```
 home-manager switch --flake .#{user}@{machine}
 ```
+
 NOTE: on fresh systems, bootstrap Home Manager first:
 ```
-nix-shell -p home-manager
+nix run github:nix-community/home-manager -- switch --flake .#{user}@{machine}
 ```
 
 
 ### Updating flakes
+
+Routine update (system + tooling):
+```
+nix flake update nixpkgs
+```
+
+Full update (also refreshes nix-darwin, nix-homebrew, NixOS-WSL):
 ```
 nix flake update
+nix flake check
 ```

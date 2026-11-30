@@ -1,15 +1,10 @@
 {
   pkgs,
-  outputs,
   userConfig,
   ...
 }:
 {
   nixpkgs = {
-    overlays = [
-      outputs.overlays.stable-packages
-    ];
-
     config = {
       allowUnfree = true;
     };

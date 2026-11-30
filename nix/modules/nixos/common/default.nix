@@ -1,7 +1,4 @@
 {
-  inputs,
-  outputs,
-  lib,
   config,
   userConfig,
   pkgs,
@@ -9,10 +6,6 @@
 }:
 {
   nixpkgs = {
-    overlays = [
-      outputs.overlays.stable-packages
-    ];
-
     config = {
       allowUnfree = true;
     };
@@ -29,7 +22,8 @@
     options = "--delete-older-than +3";
   };
 
-  system.autoUpgrade.enable = true;
+  # Flake inputs are pinned in flake.lock; updates are applied deliberately.
+  system.autoUpgrade.enable = false;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.${userConfig.name} = {
