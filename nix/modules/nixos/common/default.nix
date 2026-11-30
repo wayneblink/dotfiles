@@ -12,7 +12,10 @@
   };
 
   nix.settings = {
-    experimental-features = "nix-command flakes";
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
     auto-optimise-store = true;
   };
 
@@ -90,7 +93,7 @@
     enable = true;
     xkb.layout = "us";
     xkb.variant = "";
-    xkbOptions = "ctrl:nocaps";
+    xkb.options = "ctrl:nocaps";
   };
 
   services.displayManager.gdm.enable = true;
@@ -120,7 +123,7 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
+    # jack.enable is deprecated; use the pw-jack wrapper from pipewire.jack
   };
 
   # List packages installed in system profile. To search, run:
@@ -131,7 +134,8 @@
     impala
     killall
     pavucontrol
-    protonup
+    protonup-ng
+    pipewire.jack
     waybar
     wiremix
     wofi
